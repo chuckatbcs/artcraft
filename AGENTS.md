@@ -80,3 +80,7 @@ Organize for top-to-bottom reading. Important things first, details later.
 
   Not: `| Model | Configuration | Credits | Speed | Score |` packed tight
   with varying widths per row.
+
+## CI routing
+
+CI runs on PCGamer's self-hosted GitHub Actions estate as the standard user `PCGAMER\ci-runner` (the task principal since the 2026-11-27 split; never `cblac`). The single dispatcher is the hidden scheduled task `CI on-demand runner` (Password logon, AtStartup), which launches one JIT runner per queued job: `local-linux` uses `/home/ci-runner/ci-work/<repo>` on ext4 (WSL), `local-windows` uses `B:\ci-work\<repo>` (runner install in `B:\ci-runners\_jit\<repo>`). `ci-runner` is denied the TrueNAS root key, `~/.hermes/.env`, AI-Services credentials, `cblac`'s `gh` token, `Z:` and the vault `Passwords/`. Password-logon tasks need `SeBatchLogonRight` or the scheduler fails them with 1385. Do not re-enable any `actions.runner.*` service, add a second dispatcher/watchdog, or run `git clean -xdf` under `B:\ci-runners`; the watcher is the only lifecycle owner and the health probe is observe-only. Full runbook: `CI Runner Operations` in the Obsidian vault.
